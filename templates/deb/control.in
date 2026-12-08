@@ -1,0 +1,8 @@
+Package: kveria
+Version: @VERSION@
+Section: editors
+Priority: optional
+Architecture: @DEB_ARCH@
+Maintainer: kvcs-labs <https://github.com/kvcs-labs/kveria-packaging>
+Homepage: https://github.com/kvcs-labs/kveria
+Description: Evidence-first KVCS knowledge workbench (Electron @ELECTRON_VERSION@ / Node @NODE_VERSION@)

@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packaging-gates:
+    name: Packaging Quality Gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: canary
+      - name: Install dependencies (frozen)
+        run: bun install --frozen-lockfile
+      - name: Format check
+        run: bun fmt --no-script --check .
+      - name: Type check
+        run: bun check --no-script
+      - name: Lint
+        run: bun lint --no-script
+      - name: Run tests
+        run: bun test
+      - name: Verify packaging templates
+        run: bun run scripts/verify-packaging.ts
+
+  actionlint:
+    name: Actionlint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color -shellcheck=

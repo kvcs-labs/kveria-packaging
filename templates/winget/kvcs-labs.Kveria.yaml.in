@@ -1,0 +1,14 @@
+PackageIdentifier: kvcs-labs.Kveria
+PackageVersion: @VERSION@
+PackageName: Kveria
+Publisher: kvcs-labs
+License: GPL-3.0-or-later
+PackageUrl: https://github.com/kvcs-labs/kveria
+ShortDescription: Evidence-first KVCS knowledge workbench
+Installers:
+  - Architecture: x64
+    InstallerType: inno
+    InstallerUrl: @WIN_X64_URL@
+    InstallerSha256: @WIN_X64_SHA256@
+ManifestType: singleton
+ManifestVersion: 1.9.0

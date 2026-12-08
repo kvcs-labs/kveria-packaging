@@ -1,0 +1,35 @@
+name: Release Matrix
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Render and validate packaging recipes without pushing to external stores
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  release-matrix:
+    name: Render & Verify Release Matrix
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: canary
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+      - run: bun install --frozen-lockfile
+      - run: bun run scripts/verify-packaging.ts
+      - name: Check optional store credentials status
+        env:
+          NPM_TOKEN_PRESENT: ${{ secrets.NPM_TOKEN != '' }}
+        run: |
+          echo "Dry run mode: ${{ inputs.dry_run }}"
+          echo "NPM_TOKEN provisioned: ${NPM_TOKEN_PRESENT}"
