@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+out/
+coverage/
+.worktrees/
+.codeql-db/
+sarif-results/
+*.tsbuildinfo
+*.log
+.DS_Store
+.carryctx/config.local.toml
