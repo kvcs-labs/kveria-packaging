@@ -1,0 +1,26 @@
+logLevel = "warn"
+
+[install]
+exact = true
+peer = false
+
+[test]
+coverage = false
+timeout = 15000
+
+[lint]
+typeAware = true
+ignorePatterns = [
+  "**/dist/**",
+  ".worktrees/**",
+  ".codeql-db/**",
+  "sarif-results/**",
+]
+
+[lint.rules]
+"no-console" = "warn"
+"no-extend-native" = "error"
+
+[[lint.overrides]]
+files = ["scripts/**", "tests/**"]
+rules = { "no-console" = "off" }

@@ -1,0 +1,56 @@
+[package]
+name = "kveria"
+upstream_repo = "https://github.com/kvcs-labs/kveria"
+homepage = "https://github.com/kvcs-labs/kveria"
+binary_license = "GPL-3.0-or-later"
+recipe_license = "Apache-2.0"
+
+[runtime]
+electron = "45.6.1"
+nodejs = "26"
+bun = "1.4.6-canary"
+
+[channels]
+available = ["stable", "nightly"]
+default = "stable"
+
+[r2]
+bucket_env = "KVERIA_R2_BUCKET"
+endpoint_env = "KVERIA_R2_ENDPOINT"
+prefix = "releases"
+
+[secrets]
+npm_token_env = "NPM_TOKEN"
+apple_notarize_key_env = "APPLE_NOTARIZATION_KEY"
+aur_ssh_key_env = "AUR_SSH_PRIVATE_KEY"
+winget_token_env = "WINGET_GITHUB_TOKEN"
+chocolatey_key_env = "CHOCOLATEY_API_KEY"
+gpg_signing_key_env = "GPG_PRIVATE_KEY"
+
+[targets.nix]
+template = "templates/nix/flake.nix.in"
+output = "flake.nix"
+
+[targets.aur]
+template = "templates/aur/PKGBUILD.in"
+output = "PKGBUILD"
+
+[targets.deb]
+template = "templates/deb/control.in"
+output = "control"
+
+[targets.rpm]
+template = "templates/rpm/kveria.spec.in"
+output = "kveria.spec"
+
+[targets.homebrew]
+template = "templates/homebrew/kveria.rb.in"
+output = "kveria.rb"
+
+[targets.winget]
+template = "templates/winget/kvcs-labs.Kveria.yaml.in"
+output = "kvcs-labs.Kveria.yaml"
+
+[targets.flatpak]
+template = "templates/flatpak/org.kveria.Kveria.yml.in"
+output = "org.kveria.Kveria.yml"

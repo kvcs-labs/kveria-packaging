@@ -1,0 +1,15 @@
+commit-msg:
+  commands:
+    commit-check:
+      run: just commit-check {1}
+
+pre-commit:
+  commands:
+    format-check:
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,css,html,md,mdx,yaml,yml}"
+      run: just fmt-check-files {staged_files}
+    lint-staged:
+      run: bun lint --no-script --staged
+    nix-parse:
+      glob: "*.nix"
+      run: just lint-nix

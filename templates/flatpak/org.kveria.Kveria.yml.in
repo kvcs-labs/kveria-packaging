@@ -1,0 +1,18 @@
+app-id: org.kveria.Kveria
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: kveria
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+modules:
+  - name: kveria
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/bin
+    sources:
+      - type: archive
+        url: @LINUX_X64_TARBALL_URL@
+        sha256: @LINUX_X64_SHA256@

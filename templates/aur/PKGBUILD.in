@@ -1,0 +1,16 @@
+pkgname=kveria-bin
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="Capability-sandboxed KVCS knowledge workbench"
+arch=('x86_64' 'aarch64')
+url="https://github.com/kvcs-labs/kveria"
+license=('GPL-3.0-or-later')
+depends=('gtk3' 'nss' 'alsa-lib')
+source_x86_64=("@LINUX_X64_TARBALL_URL@")
+sha256sums_x86_64=('@LINUX_X64_SHA256@')
+source_aarch64=("@LINUX_ARM64_TARBALL_URL@")
+sha256sums_aarch64=('@LINUX_ARM64_SHA256@')
+
+package() {
+  install -dm755 "${pkgdir}/usr/bin"
+}

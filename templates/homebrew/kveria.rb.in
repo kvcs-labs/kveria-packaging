@@ -1,0 +1,12 @@
+cask "kveria" do
+  arch arm: "arm64", intel: "x64"
+  version "@VERSION@"
+  sha256 arm: "@DARWIN_ARM64_SHA256@", intel: "@DARWIN_X64_SHA256@"
+
+  url "@DARWIN_DMG_URL@"
+  name "Kveria"
+  desc "Evidence-first KVCS knowledge workbench"
+  homepage "https://github.com/kvcs-labs/kveria"
+
+  app "Kveria.app"
+end
