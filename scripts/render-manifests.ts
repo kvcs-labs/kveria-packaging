@@ -6,6 +6,7 @@ export interface PackagingConfig {
   readonly package: {
     readonly name: string;
     readonly upstream_repo: string;
+    readonly homepage?: string;
     readonly binary_license: string;
     readonly recipe_license: string;
   };
@@ -45,6 +46,8 @@ export interface RenderedTemplate {
   readonly content: string;
 }
 
+const UNRESOLVED_TOKEN_PATTERN = /@[A-Z0-9_]+@|\{\{[A-Za-z0-9_. -]+\}\}/g;
+
 /**
  * Parses `packaging.toml` using Bun's native TOML parser.
  *
@@ -56,24 +59,22 @@ export function loadPackagingConfig(tomlPath: string): PackagingConfig {
 }
 
 /**
- * Renders every packaging recipe template listed in `config.targets` and rejects
- * any template that still contains unresolved `@PLACEHOLDER@` tokens.
+ * Scans rendered content for unresolved `@TOKEN@` or `{{TOKEN}}` placeholders.
  *
- * Time Complexity: O(T * M), where T is template count and M is average template size.
- * Space Complexity: O(T * M).
+ * Time Complexity: O(M), where M is the content length.
+ * Space Complexity: O(K), where K is the number of matched tokens.
  *
- * @param config Parsed `packaging.toml`.
- * @param repoRoot Repository root directory containing `templates/`.
- * @param ctx Version and checksum substitutions.
- * @returns All rendered target files.
- * @throws {Error} When an unresolved placeholder remains after rendering.
+ * @param content Rendered template string to inspect.
+ * @returns Array of unresolved placeholder tokens found in `content`.
  */
-export function renderPackagingTemplates(
-  config: PackagingConfig,
-  repoRoot: string,
+export function findUnresolvedTokens(content: string): string[] {
+  return content.match(UNRESOLVED_TOKEN_PATTERN) ?? [];
+}
+
+function buildReplacements(
   ctx: ReleaseRenderContext,
-): RenderedTemplate[] {
-  const replacements: Readonly<Record<string, string>> = {
+): Readonly<Record<string, string>> {
+  return {
     "@VERSION@": ctx.version,
     "@ELECTRON_VERSION@": ctx.electronVersion,
     "@NODE_VERSION@": ctx.nodeVersion,
@@ -90,25 +91,66 @@ export function renderPackagingTemplates(
     "@WIN_X64_URL@": ctx.winX64Url,
     "@WIN_X64_SHA256@": ctx.winX64Sha256,
   };
+}
 
+/**
+ * Renders a single packaging template string and rejects unresolved tokens.
+ *
+ * Time Complexity: O(M), where M is the template string length.
+ * Space Complexity: O(M).
+ *
+ * @param targetName Logical target identifier from `packaging.toml`.
+ * @param rawTemplate Raw template contents containing `@PLACEHOLDER@` tokens.
+ * @param outputFileName Output artifact filename declared for the target.
+ * @param ctx Version and checksum substitutions.
+ * @returns Rendered artifact descriptor.
+ * @throws {Error} When an unresolved `@TOKEN@` or `{{TOKEN}}` remains after rendering.
+ */
+export function renderTemplateContent(
+  targetName: string,
+  rawTemplate: string,
+  outputFileName: string,
+  ctx: ReleaseRenderContext,
+): RenderedTemplate {
+  let content = rawTemplate;
+  for (const [token, value] of Object.entries(buildReplacements(ctx))) {
+    content = content.replaceAll(token, value);
+  }
+  const leftover = findUnresolvedTokens(content);
+  if (leftover.length > 0) {
+    throw new Error(
+      `Target ${targetName} contains unresolved tokens: ${leftover.join(", ")}`,
+    );
+  }
+  return {
+    targetName,
+    outputFileName,
+    content,
+  };
+}
+
+/**
+ * Renders every packaging recipe template listed in `config.targets` and rejects
+ * any template that still contains unresolved `@PLACEHOLDER@` or `{{...}}` tokens.
+ *
+ * Time Complexity: O(T * M), where T is template count and M is average template size.
+ * Space Complexity: O(T * M).
+ *
+ * @param config Parsed `packaging.toml`.
+ * @param repoRoot Repository root directory containing `templates/`.
+ * @param ctx Version and checksum substitutions.
+ * @returns All rendered target files.
+ * @throws {Error} When an unresolved placeholder remains after rendering.
+ */
+export function renderPackagingTemplates(
+  config: PackagingConfig,
+  repoRoot: string,
+  ctx: ReleaseRenderContext,
+): RenderedTemplate[] {
   const rendered: RenderedTemplate[] = [];
   for (const [targetName, spec] of Object.entries(config.targets)) {
     const raw = readFileSync(resolve(repoRoot, spec.template), "utf8");
-    let content = raw;
-    for (const [token, value] of Object.entries(replacements)) {
-      content = content.replaceAll(token, value);
-    }
-    const leftover = content.match(/@[A-Z0-9_]+@/g);
-    if (leftover !== null) {
-      throw new Error(
-        `Target ${targetName} contains unresolved tokens: ${leftover.join(", ")}`,
-      );
-    }
-    rendered.push({
-      targetName,
-      outputFileName: spec.output,
-      content,
-    });
+    rendered.push(renderTemplateContent(targetName, raw, spec.output, ctx));
   }
   return rendered;
 }

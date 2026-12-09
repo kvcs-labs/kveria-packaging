@@ -54,3 +54,15 @@ output = "kvcs-labs.Kveria.yaml"
 [targets.flatpak]
 template = "templates/flatpak/org.kveria.Kveria.yml.in"
 output = "org.kveria.Kveria.yml"
+
+[targets.linux_desktop]
+template = "templates/linux/kveria.desktop.in"
+output = "kveria.desktop"
+
+[targets.linux_mime]
+template = "templates/linux/kveria-mime.xml.in"
+output = "kveria-mime.xml"
+
+[targets.macos_plist]
+template = "templates/macos/Info.plist.kvpkg.in"
+output = "Info.plist.kvpkg"
