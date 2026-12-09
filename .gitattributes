@@ -1,0 +1,42 @@
+# Normalize line endings across platforms
+* text=auto eol=lf
+
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+*.jsonc text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.nix text eol=lf
+*.sh text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.in text eol=lf
+justfile text eol=lf
+LICENSE text eol=lf
+.editorconfig text eol=lf
+.gitattributes text eol=lf
+.gitleaks.toml text eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.wasm binary
+*.tgz binary
+*.zip binary
+
+bun.lock linguist-generated=true
