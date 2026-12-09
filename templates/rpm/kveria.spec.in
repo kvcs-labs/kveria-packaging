@@ -10,4 +10,4 @@ Source0:        @LINUX_X64_TARBALL_URL@
 Capability-sandboxed knowledge workbench built on KVCS and QCCE.
 
 %files
-%license LICENSE-POLICY.md
+%license LICENSE

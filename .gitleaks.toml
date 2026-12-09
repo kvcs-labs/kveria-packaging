@@ -1,0 +1,14 @@
+title = "kvcs-labs/kveria-packaging gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore generated lockfiles, build outputs, and local scan artifacts"
+paths = [
+  '''^bun\.lock$''',
+  '''(^|/)dist/''',
+  '''^\.worktrees/''',
+  '''^\.codeql-db/''',
+  '''^sarif-results/''',
+]
