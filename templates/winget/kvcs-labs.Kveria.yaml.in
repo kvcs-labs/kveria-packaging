@@ -3,8 +3,10 @@ PackageVersion: @VERSION@
 PackageName: Kveria
 Publisher: kvcs-labs
 License: GPL-3.0-or-later
-PackageUrl: https://github.com/kvcs-labs/kveria
+PackageUrl: https://kveria.com
 ShortDescription: Evidence-first KVCS knowledge workbench
+FileExtensions:
+  - kvpkg
 Installers:
   - Architecture: x64
     InstallerType: inno

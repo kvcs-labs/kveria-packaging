@@ -40,5 +40,9 @@ describe("Multi-OS Packaging Templates & Renderers", () => {
     const nixRendered = rendered.find((r) => r.targetName === "nix");
     expect(nixRendered?.content).toContain("nodejs_26");
     expect(nixRendered?.content).not.toContain("@VERSION@");
+
+    const wingetRendered = rendered.find((r) => r.targetName === "winget");
+    expect(wingetRendered?.content).toContain("https://kveria.com");
+    expect(wingetRendered?.content).toContain("- kvpkg");
   });
 });
