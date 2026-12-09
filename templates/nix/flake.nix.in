@@ -32,6 +32,9 @@
             echo "#!/usr/bin/env sh" > $out/bin/kveria
             chmod +x $out/bin/kveria
           '';
+          meta = {
+            homepage = "https://kveria.com";
+          };
         };
       });
 

@@ -6,7 +6,7 @@ cask "kveria" do
   url "@DARWIN_DMG_URL@"
   name "Kveria"
   desc "Evidence-first KVCS knowledge workbench"
-  homepage "https://github.com/kvcs-labs/kveria"
+  homepage "https://kveria.com"
 
   app "Kveria.app"
 end

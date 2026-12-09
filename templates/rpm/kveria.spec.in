@@ -3,7 +3,7 @@ Version:        @VERSION@
 Release:        1%{?dist}
 Summary:        Evidence-first KVCS knowledge workbench
 License:        GPL-3.0-or-later
-URL:            https://github.com/kvcs-labs/kveria
+URL:            https://kveria.com
 Source0:        @LINUX_X64_TARBALL_URL@
 
 %description
