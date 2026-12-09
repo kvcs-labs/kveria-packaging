@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=Kveria
+GenericName=Knowledge Workbench
+Comment=Evidence-first KVCS knowledge workbench (v@VERSION@)
+Exec=kveria %U
+Icon=kveria
+Terminal=false
+Categories=Utility;Office;Development;
+MimeType=application/vnd.kveria.plugin+gzip;x-scheme-handler/kveria;
+Keywords=KVCS;knowledge;notes;plugins;
+StartupNotify=true
+StartupWMClass=kveria

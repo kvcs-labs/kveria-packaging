@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Kveria v@VERSION@ FreeDesktop shared-mime-info definition -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/vnd.kveria.plugin+gzip">
+    <comment>Kveria Plugin Bundle</comment>
+    <sub-class-of type="application/gzip"/>
+    <magic priority="50">
+      <match type="string" offset="0" value="\x1f\x8b"/>
+    </magic>
+    <glob pattern="*.kvpkg"/>
+    <generic-icon name="package-x-generic"/>
+  </mime-type>
+</mime-info>
