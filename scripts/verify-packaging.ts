@@ -11,6 +11,7 @@ import {
   findUnresolvedTokens,
   loadPackagingConfig,
   renderPackagingTemplates,
+  type PackagingConfig,
   type RenderedTemplate,
   type ReleaseRenderContext,
 } from "./render-manifests.ts";
@@ -19,7 +20,14 @@ import {
 export interface VerifyPackagingOptions {
   /** Whether to invoke optional host CLI tools (`desktop-file-validate`, `xmllint`, `plutil`, `nix-instantiate`) when available on `PATH`. */
   readonly runHostTools?: boolean;
+  /** Release version rendered into the dry-run release context (defaults to `0.0.1`). */
+  readonly version?: string;
 }
+
+const DEFAULT_RELEASE_VERSION = "0.0.1";
+const MIN_SUPPORTED_NODE_MAJOR = 26;
+const ELECTRON_SEMVER_PATTERN = /^\d+\.\d+\.\d+$/;
+const NODE_MAJOR_PATTERN = /^\d+$/;
 
 const REQUIRED_TARGETS = [
   "nix",
@@ -52,72 +60,125 @@ interface DistroSmokeSpec {
   readonly forbiddenSubstrings?: readonly string[];
 }
 
-const DISTRO_SMOKE_SPECS: readonly DistroSmokeSpec[] = [
-  {
-    targetName: "nix",
-    requiredSubstrings: [
-      "nixpkgs.lib.genAttrs",
-      "nodejs_26",
-      'pname = "kveria"',
-      'version = "0.0.1"',
-    ],
-    forbiddenSubstrings: ["flake-utils"],
-  },
-  {
-    targetName: "aur",
-    requiredSubstrings: [
-      "pkgname=kveria-bin",
-      "pkgver=0.0.1",
-      "GPL-3.0-or-later",
-    ],
-  },
-  {
-    targetName: "deb",
-    requiredSubstrings: [
-      "Package: kveria",
-      "Version: 0.0.1",
-      "Architecture: amd64",
-      "Electron 45.6.1",
-      "Node 26",
-    ],
-  },
-  {
-    targetName: "rpm",
-    requiredSubstrings: [
-      "Name:",
-      "kveria",
-      "Version:",
-      "0.0.1",
-      "License:",
-      "GPL-3.0-or-later",
-    ],
-  },
-  {
-    targetName: "homebrew",
-    requiredSubstrings: [
-      'cask "kveria"',
-      'version "0.0.1"',
-      'app "Kveria.app"',
-      "https://kveria.com",
-    ],
-  },
-  {
-    targetName: "winget",
-    requiredSubstrings: [
-      "PackageIdentifier: kvcs-labs.Kveria",
-      "PackageVersion: 0.0.1",
-      "- kvpkg",
-    ],
-  },
-  {
-    targetName: "flatpak",
-    requiredSubstrings: [
-      "app-id: org.kveria.Kveria",
-      "command: kveria",
-      "sha256:",
-    ],
-  },
-];
+function buildDistroSmokeSpecs(
+  ctx: ReleaseRenderContext,
+): readonly DistroSmokeSpec[] {
+  return [
+    {
+      targetName: "nix",
+      requiredSubstrings: [
+        "nixpkgs.lib.genAttrs",
+        `nodejs_${ctx.nodeVersion}`,
+        'pname = "kveria"',
+        `version = "${ctx.version}"`,
+      ],
+      forbiddenSubstrings: ["flake-utils"],
+    },
+    {
+      targetName: "aur",
+      requiredSubstrings: [
+        "pkgname=kveria-bin",
+        `pkgver=${ctx.version}`,
+        "GPL-3.0-or-later",
+      ],
+    },
+    {
+      targetName: "deb",
+      requiredSubstrings: [
+        "Package: kveria",
+        `Version: ${ctx.version}`,
+        `Architecture: ${ctx.debArch}`,
+        `Electron ${ctx.electronVersion}`,
+        `Node ${ctx.nodeVersion}`,
+      ],
+    },
+    {
+      targetName: "rpm",
+      requiredSubstrings: [
+        "Name:",
+        "kveria",
+        "Version:",
+        ctx.version,
+        "License:",
+        "GPL-3.0-or-later",
+      ],
+    },
+    {
+      targetName: "homebrew",
+      requiredSubstrings: [
+        'cask "kveria"',
+        `version "${ctx.version}"`,
+        'app "Kveria.app"',
+        "https://kveria.com",
+      ],
+    },
+    {
+      targetName: "winget",
+      requiredSubstrings: [
+        "PackageIdentifier: kvcs-labs.Kveria",
+        `PackageVersion: ${ctx.version}`,
+        "- kvpkg",
+      ],
+    },
+    {
+      targetName: "flatpak",
+      requiredSubstrings: [
+        "app-id: org.kveria.Kveria",
+        "command: kveria",
+        "sha256:",
+      ],
+    },
+  ];
+}
+
+function validateRuntimeBaselines(
+  runtime: PackagingConfig["runtime"],
+): string[] {
+  const errors: string[] = [];
+  if (
+    !NODE_MAJOR_PATTERN.test(runtime.nodejs) ||
+    Number(runtime.nodejs) < MIN_SUPPORTED_NODE_MAJOR
+  ) {
+    errors.push(
+      `Unsupported runtime.nodejs '${runtime.nodejs}': expected a Node.js major >= ${MIN_SUPPORTED_NODE_MAJOR}`,
+    );
+  }
+  if (!ELECTRON_SEMVER_PATTERN.test(runtime.electron)) {
+    errors.push(
+      `Invalid runtime.electron '${runtime.electron}': expected semantic version x.y.z`,
+    );
+  }
+  if (runtime.bun.trim().length === 0) {
+    errors.push("Invalid runtime.bun: expected a non-empty version string");
+  }
+  return errors;
+}
+
+function buildDryRunReleaseContext(
+  config: PackagingConfig,
+  version: string,
+): ReleaseRenderContext {
+  const dummyHash = "a".repeat(64);
+  const sourceTag = `v${version}`;
+  const releaseDownloadBase = `${config.package.upstream_repo}/releases/download/${sourceTag}`;
+  return {
+    version,
+    electronVersion: config.runtime.electron,
+    nodeVersion: config.runtime.nodejs,
+    debArch: "amd64",
+    sourceTarballUrl: `${config.package.upstream_repo}/archive/refs/tags/${sourceTag}.tar.gz`,
+    sourceSha256: dummyHash,
+    linuxX64TarballUrl: `${releaseDownloadBase}/kveria-linux-x64.tar.gz`,
+    linuxX64Sha256: dummyHash,
+    linuxArm64TarballUrl: `${releaseDownloadBase}/kveria-linux-arm64.tar.gz`,
+    linuxArm64Sha256: dummyHash,
+    darwinDmgUrl: `${releaseDownloadBase}/kveria-darwin.dmg`,
+    darwinArm64Sha256: dummyHash,
+    darwinX64Sha256: dummyHash,
+    winX64Url: `${releaseDownloadBase}/kveria-setup.exe`,
+    winX64Sha256: dummyHash,
+  };
+}
 
 function findClosingAngleOutsideQuotes(xml: string, start: number): number {
   let quote: string | null = null;
@@ -630,9 +691,10 @@ export function validateMacosPlist(content: string): string[] {
 
 function validateDistroDryRunTargets(
   renderedByTarget: ReadonlyMap<string, RenderedTemplate>,
+  ctx: ReleaseRenderContext,
 ): string[] {
   const errors: string[] = [];
-  for (const spec of DISTRO_SMOKE_SPECS) {
+  for (const spec of buildDistroSmokeSpecs(ctx)) {
     const artifact = renderedByTarget.get(spec.targetName);
     if (artifact === undefined) {
       errors.push(`Missing rendered target '${spec.targetName}'`);
@@ -804,11 +866,7 @@ export function verifyPackagingRepo(
     return ["Missing packaging.toml"];
   }
   const config = loadPackagingConfig(tomlPath);
-  if (config.runtime.nodejs !== "26") {
-    errors.push(
-      `Expected runtime.nodejs === "26", got ${config.runtime.nodejs}`,
-    );
-  }
+  errors.push(...validateRuntimeBaselines(config.runtime));
 
   for (const requiredTarget of REQUIRED_TARGETS) {
     if (config.targets[requiredTarget] === undefined) {
@@ -833,29 +891,10 @@ export function verifyPackagingRepo(
     }
   }
 
-  const dummyHash = "a".repeat(64);
-  const dryRunContext: ReleaseRenderContext = {
-    version: "0.0.1",
-    electronVersion: config.runtime.electron,
-    nodeVersion: config.runtime.nodejs,
-    debArch: "amd64",
-    sourceTarballUrl:
-      "https://github.com/kvcs-labs/kveria/archive/refs/tags/v0.0.1.tar.gz",
-    sourceSha256: dummyHash,
-    linuxX64TarballUrl:
-      "https://github.com/kvcs-labs/kveria/releases/download/v0.0.1/kveria-linux-x64.tar.gz",
-    linuxX64Sha256: dummyHash,
-    linuxArm64TarballUrl:
-      "https://github.com/kvcs-labs/kveria/releases/download/v0.0.1/kveria-linux-arm64.tar.gz",
-    linuxArm64Sha256: dummyHash,
-    darwinDmgUrl:
-      "https://github.com/kvcs-labs/kveria/releases/download/v0.0.1/kveria-darwin.dmg",
-    darwinArm64Sha256: dummyHash,
-    darwinX64Sha256: dummyHash,
-    winX64Url:
-      "https://github.com/kvcs-labs/kveria/releases/download/v0.0.1/kveria-setup.exe",
-    winX64Sha256: dummyHash,
-  };
+  const dryRunContext = buildDryRunReleaseContext(
+    config,
+    options.version ?? DEFAULT_RELEASE_VERSION,
+  );
 
   let rendered: RenderedTemplate[];
   try {
@@ -872,7 +911,7 @@ export function verifyPackagingRepo(
     rendered.map((item) => [item.targetName, item]),
   );
 
-  errors.push(...validateDistroDryRunTargets(renderedByTarget));
+  errors.push(...validateDistroDryRunTargets(renderedByTarget, dryRunContext));
 
   const linuxDesktop = renderedByTarget.get("linux_desktop");
   if (linuxDesktop !== undefined) {
