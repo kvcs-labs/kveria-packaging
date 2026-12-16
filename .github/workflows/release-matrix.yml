@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: Render and validate packaging recipes without pushing to external stores
+        description: Render and validate packaging recipes without pushing to external stores (false fails closed until live CD is implemented)
         type: boolean
         required: true
         default: true
@@ -18,6 +18,11 @@ jobs:
     runs-on: ubuntu-latest
     environment: release
     steps:
+      - name: Reject unimplemented live publishing (dry_run=false)
+        if: ${{ !inputs.dry_run }}
+        run: |
+          echo "::error::Live publishing is not implemented in v0.0.1; CD is deferred to v0.1.0. Re-run with dry_run=true for verification-only dry run." >&2
+          exit 1
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
