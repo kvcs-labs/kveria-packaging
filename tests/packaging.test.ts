@@ -230,7 +230,7 @@ describe("Multi-OS Packaging Templates & Renderers", () => {
         runtime: {
           electron: "45.6.1",
           nodejs: "26",
-          bun: "1.4.6-canary",
+          bun: "1.5.0",
         },
         targets: {
           broken: {

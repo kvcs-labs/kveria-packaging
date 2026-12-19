@@ -5,18 +5,18 @@
     "": {
       "name": "kveria-packaging",
       "devDependencies": {
-        "@types/bun": "1.4.5",
+        "@types/bun": "1.5.0",
         "carryctx": "0.12.0",
         "lefthook": "2.3.2",
       },
     },
   },
   "packages": {
-    "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
+    "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 
     "@types/node": ["@types/node@26.6.11", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ=="],
 
-    "bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
+    "bun-types": ["bun-types@1.5.0", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
 
     "carryctx": ["carryctx@0.12.0", "", { "optionalDependencies": { "carryctx-cli-darwin-arm64": "0.12.0", "carryctx-cli-darwin-x64": "0.12.0", "carryctx-cli-linux-arm64-gnu": "0.12.0", "carryctx-cli-linux-x64-gnu": "0.12.0", "carryctx-cli-windows-x64": "0.12.0" }, "bin": { "carryctx": "bin/carryctx.js" } }, "sha512-+2CJridp/CSM5Arc4X+CYdkZPjFJsWVHLgJsEms1qtJ9IV84mABg7Am05t/wLNwcgVG8xh4PK+0Ez90ZsqPeow=="],
 
