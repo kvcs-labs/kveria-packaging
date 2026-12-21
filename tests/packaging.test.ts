@@ -24,7 +24,7 @@ import {
   verifyPackagingRepo,
 } from "../scripts/verify-packaging.ts";
 
-const BASE_RELEASE_VERSION = "0.0.1";
+const BASE_RELEASE_VERSION = "0.1.0";
 
 function makeSampleContext(
   version: string,

@@ -20,11 +20,11 @@ import {
 export interface VerifyPackagingOptions {
   /** Whether to invoke optional host CLI tools (`desktop-file-validate`, `xmllint`, `plutil`, `nix-instantiate`) when available on `PATH`. */
   readonly runHostTools?: boolean;
-  /** Release version rendered into the dry-run release context (defaults to `0.0.1`). */
+  /** Release version rendered into the dry-run release context (defaults to `0.1.0`). */
   readonly version?: string;
 }
 
-const DEFAULT_RELEASE_VERSION = "0.0.1";
+const DEFAULT_RELEASE_VERSION = "0.1.0";
 const MIN_SUPPORTED_NODE_MAJOR = 26;
 const ELECTRON_SEMVER_PATTERN = /^\d+\.\d+\.\d+$/;
 const NODE_MAJOR_PATTERN = /^\d+$/;

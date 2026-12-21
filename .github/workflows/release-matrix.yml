@@ -21,7 +21,7 @@ jobs:
       - name: Reject unimplemented live publishing (dry_run=false)
         if: ${{ !inputs.dry_run }}
         run: |
-          echo "::error::Live publishing is not implemented in v0.0.1; CD is deferred to v0.1.0. Re-run with dry_run=true for verification-only dry run." >&2
+          echo "::error::Live publishing is not implemented; live CD publishing remains deferred beyond v0.1.0. Re-run with dry_run=true for verification-only dry run." >&2
           exit 1
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
